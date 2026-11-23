@@ -1,6 +1,7 @@
 package com.example.mylibrary;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -28,6 +29,8 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        Log.e("Gev", "this is line 32");
+
         EditText etBook = findViewById(R.id.etBook);
         EditText etAuthor = findViewById(R.id.etAuthor);
         EditText etPages = findViewById(R.id.etPages);
@@ -37,31 +40,26 @@ public class MainActivity extends AppCompatActivity {
 
         btSave.setOnClickListener(v -> {
             bookText = etBook.getText().toString().trim();
-            if (pagesText.isEmpty()) {
+            authorText = etAuthor.getText().toString().trim();
+            pagesText = etPages.getText().toString().trim();
+
+            if (bookText.isEmpty()) {
                 etBook.setError("You must fill in the book's name");
                 etBook.requestFocus();
                 return;
             }
-        });
-        btSave.setOnClickListener(v -> {
-            authorText = etAuthor.getText().toString().trim();
-            if (pagesText.isEmpty()) {
+
+            if (authorText.isEmpty()) {
                 etAuthor.setError("You must fill in the book's name");
                 etAuthor.requestFocus();
                 return;
             }
-        });
 
-        btSave.setOnClickListener(v -> {
-            pagesText = etPages.getText().toString().trim();
             if (pagesText.isEmpty()) {
                 etPages.setError("You must fill in the pages number");
                 etPages.requestFocus();
                 return;
             }
         });
-        int book = Integer.parseInt(bookText);
-        int author = Integer.parseInt(authorText);
-        int pages = Integer.parseInt(pagesText);
     }
 }
