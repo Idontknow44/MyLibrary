@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "642212597905",
+    "project_id": "mylibrary-gev",
+    "storage_bucket": "mylibrary-gev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:642212597905:android:47999b8460afc51a9b2f30",
+        "android_client_info": {
+          "package_name": "com.example.mylibrary"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAxx-43-I3kKT54Xw-kk9Bzmy5Vu1teBNk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
