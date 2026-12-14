@@ -83,7 +83,11 @@ public class MainActivity extends AppCompatActivity {
                     .addOnSuccessListener(new OnSuccessListener<Void>() {
                         @Override
                         public void onSuccess(Void unused) {
-                            tvStatus.setText("נשמר בענן");
+                            etBook.setText("");
+                            etAuthor.setText("");
+                            etPages.setText("");
+                            
+                            tvStatus.setText("saved!");
                             Toast.makeText(MainActivity.this, "book saved!", Toast.LENGTH_SHORT).show();
                         }
                     })
