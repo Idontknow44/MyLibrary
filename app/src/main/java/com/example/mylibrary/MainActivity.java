@@ -17,16 +17,16 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
-
-    String bookText, authorText, pagesText;
+    String bookText, authorText, pagesText, readText;
     FirebaseFirestore db;
-    EditText etBook, etAuthor, etPages;
+    EditText etBook, etAuthor, etPages, etRead;
     TextView tvStatus;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,14 +45,58 @@ public class MainActivity extends AppCompatActivity {
         etBook = findViewById(R.id.etBook);
         etAuthor = findViewById(R.id.etAuthor);
         etPages = findViewById(R.id.etPages);
+        etRead = findViewById(R.id.etRead);
 
         Button btSave = findViewById(R.id.btSave);
+        Button btLoad = findViewById(R.id.btLoad);
 
+
+        btLoad.setOnClickListener(v -> {
+            tvStatus.setText("Loading...");
+
+            db.collection("books").document("current").get()
+                    .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                        @Override
+                        public void onSuccess(DocumentSnapshot doc) {
+                            if (!doc.exists()) {
+                                tvStatus.setText("no book saved...");
+                                return;
+                            }
+
+                            etBook.setText(doc.getString("title"));
+                            etAuthor.setText(doc.getString("author"));
+                            Long pages = doc.getLong("pages");
+                            Long read = doc.getLong("pagesRead");
+                            if (pages != null) {
+                                etPages.setText(String.valueOf(pages));
+                            } else {
+                                etPages.setText("");
+                            }
+
+                            if (read != null) {
+                                etRead.setText(String.valueOf(read));
+                            } else {
+                                etRead.setText("");
+                            }
+                            tvStatus.setText("you read " + read +
+                                    " out of " + pages +  "! \n that's " +
+                                    (int) (((double) read / (double) pages) * 100) + "% of " +
+                                    etBook.getText().toString().trim());
+                        }
+                    })
+                    .addOnFailureListener(new OnFailureListener() {
+                        @Override
+                        public void onFailure(@NonNull Exception e) {
+                            tvStatus.setText("failed loading:  " + e.getMessage());
+                        }
+                    });
+        });
 
         btSave.setOnClickListener(v -> {
             bookText = etBook.getText().toString().trim();
             authorText = etAuthor.getText().toString().trim();
             pagesText = etPages.getText().toString().trim();
+            readText = etRead.getText().toString().trim();
 
             if (bookText.isEmpty()) {
                 etBook.setError("You must fill in the book's name");
@@ -72,10 +116,23 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
 
+            if (readText.isEmpty()) {
+                etPages.setError("You must fill in the amount of pages you read");
+                etPages.requestFocus();
+                return;
+            }
+
+            else if (Integer.parseInt(readText) > Integer.parseInt(pagesText)){
+                etRead.setError("the amount of pages you read has to be the same or less than the pages number");
+                etRead.requestFocus();
+                return;
+            }
+
             Map<String, Object> book = new HashMap<>();
-            book.put("title", etBook.getText().toString());
-            book.put("author", etAuthor.getText().toString());
-            book.put("pages", etPages.getText().toString());
+            book.put("title", bookText);
+            book.put("author", authorText);
+            book.put("pages", Integer.parseInt(pagesText));
+            book.put("pagesRead", Integer.parseInt(readText));
 
             tvStatus.setText("saving...");
 
@@ -86,6 +143,7 @@ public class MainActivity extends AppCompatActivity {
                             etBook.setText("");
                             etAuthor.setText("");
                             etPages.setText("");
+                            etRead.setText("");
                             
                             tvStatus.setText("saved!");
                             Toast.makeText(MainActivity.this, "book saved!", Toast.LENGTH_SHORT).show();

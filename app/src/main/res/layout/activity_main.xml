@@ -39,6 +39,14 @@
         android:inputType="numberSigned"
         android:hint="Page number:"/>
 
+    <EditText
+        android:id="@+id/etRead"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:hint="Pages you read:"
+        android:inputType="numberSigned" />
+
     <Button
         android:id="@+id/btSave"
         android:layout_width="match_parent"
@@ -50,6 +58,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Load cloud data" />
+
     <TextView
         android:id="@+id/tvStatus"
         android:layout_width="match_parent"
