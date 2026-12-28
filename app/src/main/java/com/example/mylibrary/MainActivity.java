@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -24,10 +25,54 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
-    String bookText, authorText, pagesText, readText;
+    String bookText, authorText, pagesText, readText, uid;
     FirebaseFirestore db;
     EditText etBook, etAuthor, etPages, etRead;
     TextView tvStatus;
+
+    void loadBook() {
+        tvStatus.setText("Loading...");
+
+        db.collection("users").document(uid).get()
+                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                    @Override
+                    public void onSuccess(DocumentSnapshot doc) {
+                        if (!doc.exists()) {
+                            tvStatus.setText("no book saved...");
+                            return;
+                        }
+
+                        etBook.setText(doc.getString("title"));
+                        etAuthor.setText(doc.getString("author"));
+                        Long pages = doc.getLong("pages");
+                        Long read = doc.getLong("pagesRead");
+                        if (pages != null) {
+                            etPages.setText(String.valueOf(pages));
+                        } else {
+                            etPages.setText("");
+                        }
+
+                        if (read != null) {
+                            etRead.setText(String.valueOf(read));
+                        } else {
+                            etRead.setText("");
+                        }
+                        if (pages == 0)
+                            tvStatus.setText("you didn't start to read the book yet, good luck!");
+                        else
+                            tvStatus.setText("you read " + read +
+                                    " out of " + pages +  "! \n that's " +
+                                    (int) (((double) read / (double) pages) * 100) + "% of " +
+                                    etBook.getText().toString().trim());
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        tvStatus.setText("failed loading:  " + e.getMessage());
+                    }
+                });
+    }
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         db = FirebaseFirestore.getInstance();
+        uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
         tvStatus = findViewById(R.id.tvStatus);
 
@@ -51,46 +97,7 @@ public class MainActivity extends AppCompatActivity {
         Button btLoad = findViewById(R.id.btLoad);
 
 
-        btLoad.setOnClickListener(v -> {
-            tvStatus.setText("Loading...");
-
-            db.collection("books").document("current").get()
-                    .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
-                        @Override
-                        public void onSuccess(DocumentSnapshot doc) {
-                            if (!doc.exists()) {
-                                tvStatus.setText("no book saved...");
-                                return;
-                            }
-
-                            etBook.setText(doc.getString("title"));
-                            etAuthor.setText(doc.getString("author"));
-                            Long pages = doc.getLong("pages");
-                            Long read = doc.getLong("pagesRead");
-                            if (pages != null) {
-                                etPages.setText(String.valueOf(pages));
-                            } else {
-                                etPages.setText("");
-                            }
-
-                            if (read != null) {
-                                etRead.setText(String.valueOf(read));
-                            } else {
-                                etRead.setText("");
-                            }
-                            tvStatus.setText("you read " + read +
-                                    " out of " + pages +  "! \n that's " +
-                                    (int) (((double) read / (double) pages) * 100) + "% of " +
-                                    etBook.getText().toString().trim());
-                        }
-                    })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            tvStatus.setText("failed loading:  " + e.getMessage());
-                        }
-                    });
-        });
+        btLoad.setOnClickListener(v -> {loadBook();});
 
         btSave.setOnClickListener(v -> {
             bookText = etBook.getText().toString().trim();
@@ -136,14 +143,14 @@ public class MainActivity extends AppCompatActivity {
 
             tvStatus.setText("saving...");
 
-            db.collection("books").document("current").set(book)
+            db.collection("users").document(uid).set(book)
                     .addOnSuccessListener(new OnSuccessListener<Void>() {
                         @Override
                         public void onSuccess(Void unused) {
-                            etBook.setText("");
-                            etAuthor.setText("");
-                            etPages.setText("");
-                            etRead.setText("");
+//                            etBook.setText("");
+//                            etAuthor.setText("");
+//                            etPages.setText("");
+//                            etRead.setText("");
                             
                             tvStatus.setText("saved!");
                             Toast.makeText(MainActivity.this, "book saved!", Toast.LENGTH_SHORT).show();
@@ -156,5 +163,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                     });
         });
+
+        loadBook();
     }
 }
