@@ -1,5 +1,6 @@
 package com.example.mylibrary;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -18,6 +19,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
@@ -28,7 +30,7 @@ public class MainActivity extends AppCompatActivity {
     String bookText, authorText, pagesText, readText, uid;
     FirebaseFirestore db;
     EditText etBook, etAuthor, etPages, etRead;
-    TextView tvStatus;
+    TextView tvStatus, tvUser;
 
     void loadBook() {
         tvStatus.setText("Loading...");
@@ -87,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
         uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
 
         tvStatus = findViewById(R.id.tvStatus);
+        tvUser = findViewById(R.id.tvUser);
 
         etBook = findViewById(R.id.etBook);
         etAuthor = findViewById(R.id.etAuthor);
@@ -95,6 +98,23 @@ public class MainActivity extends AppCompatActivity {
 
         Button btSave = findViewById(R.id.btSave);
         Button btLoad = findViewById(R.id.btLoad);
+        Button btnLogout = findViewById(R.id.btnLogout);
+
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+
+        if (currentUser != null) {
+            String email = currentUser.getEmail();
+            tvUser.setText("logged in as: " + email);
+        }
+
+        btnLogout.setOnClickListener(v -> {
+            FirebaseAuth.getInstance().signOut();
+
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        });
 
 
         btLoad.setOnClickListener(v -> {loadBook();});
